@@ -1,0 +1,7 @@
+# Normalize line endings
+* text=auto eol=lf
+
+# Exclude repository-only root files from GitHub archives / Godot Asset Library downloads
+/.* export-ignore
+/README.md export-ignore
+/LICENSE export-ignore
