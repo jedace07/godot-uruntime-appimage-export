@@ -38,4 +38,4 @@ Exports Godot 4 Linux builds as standalone, **FUSE2-free** Type 2 AppImages dire
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+Apache-2.0 — see [LICENSE](LICENSE) and [LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt). This repository follows the [REUSE 3.3 specification](https://reuse.software/).

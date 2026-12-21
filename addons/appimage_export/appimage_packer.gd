@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 jedace07
+# SPDX-License-Identifier: Apache-2.0
+
 @tool
 class_name AppImagePacker
 extends RefCounted

@@ -1,0 +1,12 @@
+version = 1
+
+[[annotations]]
+path = [
+    "README.md",
+    "addons/appimage_export/README.md",
+    "addons/appimage_export/plugin.cfg",
+    "addons/appimage_export/*.uid",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 jedace07"
+SPDX-License-Identifier = "Apache-2.0"
