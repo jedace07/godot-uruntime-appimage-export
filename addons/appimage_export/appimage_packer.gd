@@ -18,8 +18,12 @@ enum CompressionKind {
 	XZ = 2,
 }
 
-const URUNTIME_VERSION := "v0.8.5"
+const URUNTIME_LATEST_PAGE := "https://github.com/VHSgunzo/uruntime/releases/latest"
 const URUNTIME_RELEASE_URL := "https://github.com/VHSgunzo/uruntime/releases/download/%s/%s"
+const URUNTIME_LATEST_DOWNLOAD_URL := "https://github.com/VHSgunzo/uruntime/releases/latest/download/%s"
+
+static var _latest_tag_checked := false
+static var _latest_tag := ""
 
 const GODOT_TO_APPIMAGE_ARCH := {
 	"x86_64": "x86_64",
@@ -75,14 +79,7 @@ static func resolve_target_runtime(fs_kind: int, arch: String, custom_path: Stri
 	if FileAccess.file_exists(user_copy):
 		return user_copy
 
-	var cached := cache_dir().path_join(filename)
-	if FileAccess.file_exists(cached):
-		return cached
-
-	var url := URUNTIME_RELEASE_URL % [URUNTIME_VERSION, filename]
-	if not _download_file(url, cached):
-		return ""
-	return cached
+	return _resolve_cached_or_download(filename)
 
 
 static func pack_filesystem(appdir_path: String, payload_path: String, fs_kind: int, compression: int) -> bool:
@@ -108,11 +105,9 @@ static func pack_filesystem(appdir_path: String, payload_path: String, fs_kind: 
 		return false
 
 	var host_runtime_name := "uruntime-appimage-%s-%s" % [_fs_tag(fs_kind), host_arch]
-	var host_runtime := cache_dir().path_join(host_runtime_name)
-	if not FileAccess.file_exists(host_runtime):
-		var url := URUNTIME_RELEASE_URL % [URUNTIME_VERSION, host_runtime_name]
-		if not _download_file(url, host_runtime):
-			return false
+	var host_runtime := _resolve_cached_or_download(host_runtime_name)
+	if host_runtime.is_empty():
+		return false
 	FileAccess.set_unix_permissions(host_runtime, EXEC_PERMS)
 
 	var embedded_flag := "--uruntime-mkdwarfs" if fs_kind == FilesystemKind.DWARFS else "--uruntime-mksquashfs"
@@ -241,3 +236,81 @@ static func _download_file(url: String, destination: String) -> bool:
 		push_error("AppImage Export: could not move downloaded file into %s" % destination)
 		return false
 	return true
+
+
+static func _resolve_cached_or_download(filename: String) -> String:
+	var tag := _resolve_latest_tag()
+	if not tag.is_empty():
+		var tagged_path := cache_dir().path_join(tag).path_join(filename)
+		if FileAccess.file_exists(tagged_path):
+			return tagged_path
+		var url := URUNTIME_RELEASE_URL % [tag, filename]
+		if _download_file(url, tagged_path):
+			return tagged_path
+		var fallback := _find_newest_cached(filename)
+		if not fallback.is_empty():
+			push_warning("AppImage Export: falling back to cached %s" % fallback)
+			return fallback
+		return ""
+
+	var cached := _find_newest_cached(filename)
+	if not cached.is_empty():
+		print("AppImage Export: offline or unreachable; using cached %s" % cached)
+		return cached
+
+	var latest_path := cache_dir().path_join(filename)
+	if _download_file(URUNTIME_LATEST_DOWNLOAD_URL % filename, latest_path):
+		return latest_path
+	return ""
+
+
+static func _resolve_latest_tag() -> String:
+	if _latest_tag_checked:
+		return _latest_tag
+	_latest_tag_checked = true
+	var output: Array = []
+	var curl := _find_host_command("curl")
+	var wget := _find_host_command("wget")
+	if not curl.is_empty():
+		OS.execute(curl, PackedStringArray(["-fsSI", "--max-time", "5", URUNTIME_LATEST_PAGE]), output, true)
+	elif not wget.is_empty():
+		OS.execute(wget, PackedStringArray(["--spider", "-S", "--max-redirect=0", "--timeout=5", URUNTIME_LATEST_PAGE]), output, true)
+	else:
+		return ""
+	for chunk in output:
+		for raw_line in str(chunk).split("\n"):
+			var line := raw_line.strip_edges()
+			if line.to_lower().begins_with("location:"):
+				var idx := line.find("/releases/tag/")
+				if idx != -1:
+					var tag := line.substr(idx + "/releases/tag/".length()).strip_edges()
+					if not tag.is_empty() and not "/" in tag and not ".." in tag:
+						_latest_tag = tag
+						return _latest_tag
+	return ""
+
+
+static func _find_newest_cached(filename: String) -> String:
+	var base := cache_dir()
+	var best := ""
+	var best_mtime := -1
+	var flat := base.path_join(filename)
+	if FileAccess.file_exists(flat):
+		best = flat
+		best_mtime = FileAccess.get_modified_time(flat)
+	var dir := DirAccess.open(base)
+	if dir == null:
+		return best
+	dir.list_dir_begin()
+	var entry := dir.get_next()
+	while not entry.is_empty():
+		if dir.current_is_dir() and not entry.begins_with("."):
+			var candidate := base.path_join(entry).path_join(filename)
+			if FileAccess.file_exists(candidate):
+				var mtime := FileAccess.get_modified_time(candidate)
+				if mtime > best_mtime:
+					best = candidate
+					best_mtime = mtime
+		entry = dir.get_next()
+	dir.list_dir_end()
+	return best

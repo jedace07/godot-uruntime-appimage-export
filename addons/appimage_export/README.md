@@ -4,7 +4,7 @@ Exports Godot 4 Linux builds as standalone, **FUSE2-free** Type 2 AppImages dire
 
 ## Why this plugin?
 
-- **Zero FUSE2 dependency:** Powered by [`VHSgunzo/uruntime`](https://github.com/VHSgunzo/uruntime) (`v0.8.5`), which uses FUSE3 when available and automatically falls back to extract-and-run when FUSE is missing or blocked (such as inside containers or restricted sandboxes).
+- **Zero FUSE2 dependency:** Powered by [`VHSgunzo/uruntime`](https://github.com/VHSgunzo/uruntime) (rolling latest release, cached per tag with offline fallback), which uses FUSE3 when available and automatically falls back to extract-and-run when FUSE is missing or blocked (such as inside containers or restricted sandboxes).
 - **Zero `appimagetool` dependency:** No AppImage-inside-AppImage. Uses host `mksquashfs`/`mkdwarfs` when installed, or automatically self-bootstraps via `uruntime`'s embedded static tools on Linux.
 - **Multi-architecture:** Automatically matches Godot's `binary_format/architecture` export setting (`x86_64`, `arm64`/`aarch64`, and `rv64`/`riscv64`).
 - **SquashFS or DwarFS:** Ships standard SquashFS (Zstd/Gzip/XZ) by default for universal AppImage manager compatibility (Gear Lever, AppImageLauncher, file managers), with optional DwarFS for smaller/faster bundles.
