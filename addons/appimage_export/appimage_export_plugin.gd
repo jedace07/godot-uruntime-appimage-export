@@ -89,7 +89,7 @@ func _get_export_options(platform: EditorExportPlatform) -> Array[Dictionary]:
 				"name": "appimage/keep_raw_binary",
 				"type": TYPE_BOOL,
 			},
-			"default_value": true,
+			"default_value": false,
 		},
 	]
 

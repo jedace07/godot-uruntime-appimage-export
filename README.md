@@ -28,7 +28,7 @@ Exports Godot 4 Linux builds as standalone, **FUSE2-free** Type 2 AppImages dire
 | `appimage/categories` | `Game;` | `Categories=` in the `.desktop` file. |
 | `appimage/icon` | Project icon | PNG/WebP/SVG icon converted into `.DirIcon` and hicolor icons. |
 | `appimage/runtime_file` | *(auto)* | Optional local `uruntime` binary override. When empty, checks `~/.local/share/appimage/` and `~/.cache/godot-appimage-export/`, downloading once from `VHSgunzo/uruntime` GitHub Releases if absent. |
-| `appimage/keep_raw_binary` | `true` | Keep or remove the raw exported binary beside the `.AppImage`. |
+| `appimage/keep_raw_binary` | `false` | Keep or remove the raw exported binary beside the `.AppImage`. |
 
 ## Requirements
 
